@@ -141,7 +141,8 @@ def sync(config_path: str | None, dry_run: bool, check_only: bool, output: str |
         click.echo(content, nl=False)
         raise SystemExit(ExitCode.OK)
     target = Path(output) if output else default_example_file(settings.root, settings)
-    changed = not target.is_file() or read_text(target) != content
+    existing = read_text(target).replace("\r\n", "\n") if target.is_file() else None
+    changed = existing != content
     if check_only:
         if changed:
             click.echo(f"out of date: {target}")
@@ -149,7 +150,7 @@ def sync(config_path: str | None, dry_run: bool, check_only: bool, output: str |
         click.echo(f"up to date: {target}")
         raise SystemExit(ExitCode.OK)
     try:
-        target.write_text(content, encoding="utf-8")
+        target.write_bytes(content.encode("utf-8"))
     except OSError as exc:  # pragma: no cover - filesystem dependent
         click.echo(f"confl: cannot write {target}: {exc}", err=True)
         raise SystemExit(ExitCode.INTERNAL) from None
@@ -377,9 +378,9 @@ def _autofix(analyzer: Analyzer, settings: Settings) -> None:
     model = analyzer.collect()
     content = build_example(model, settings)
     target = default_example_file(settings.root, settings)
-    if target.is_file() and read_text(target) == content:
+    if target.is_file() and read_text(target).replace("\r\n", "\n") == content:
         return
-    target.write_text(content, encoding="utf-8")
+    target.write_bytes(content.encode("utf-8"))
 
 
 if __name__ == "__main__":  # pragma: no cover

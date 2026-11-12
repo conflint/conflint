@@ -98,6 +98,28 @@ class TestOtherCommands:
         assert "A=" in result.output
         assert not (tmp_path / ".env.example").exists()
 
+    def test_sync_check_fails_when_out_of_date(self, tmp_path, write_files, monkeypatch):
+        write_files(tmp_path, {"app.py": "import os\nx=os.getenv('A')\n"})
+        result = _run(["sync", "--check"], monkeypatch, tmp_path)
+        assert result.exit_code == 1
+        assert "out of date" in result.output
+        assert not (tmp_path / ".env.example").exists()
+
+    def test_sync_check_passes_when_up_to_date(self, tmp_path, write_files, monkeypatch):
+        write_files(
+            tmp_path,
+            {
+                "app.py": "import os\nx=os.getenv('A')\n",
+                ".env.example": "A=\n",
+            },
+        )
+        # normalize to what build_example produces
+        result = _run(["sync"], monkeypatch, tmp_path)
+        assert result.exit_code == 0
+        result = _run(["sync", "--check"], monkeypatch, tmp_path)
+        assert result.exit_code == 0
+        assert "up to date" in result.output
+
     def test_explain_known_key(self, tmp_path, write_files, monkeypatch):
         write_files(
             tmp_path,
