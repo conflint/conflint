@@ -119,8 +119,14 @@ def check(
 @main.command()
 @click.option("--config", "config_path", type=click.Path(dir_okay=False))
 @click.option("--dry-run", is_flag=True, help="Print the generated file without writing.")
+@click.option(
+    "--check",
+    "check_only",
+    is_flag=True,
+    help="Fail if the example file would change (does not write).",
+)
 @click.option("--output", type=click.Path(dir_okay=False), help="Example file to write/update.")
-def sync(config_path: str | None, dry_run: bool, output: str | None) -> int:
+def sync(config_path: str | None, dry_run: bool, check_only: bool, output: str | None) -> int:
     """Regenerate the .env.example from code + config sources."""
 
     root = Path.cwd()
@@ -135,13 +141,19 @@ def sync(config_path: str | None, dry_run: bool, output: str | None) -> int:
         click.echo(content, nl=False)
         raise SystemExit(ExitCode.OK)
     target = Path(output) if output else default_example_file(settings.root, settings)
-    changed = target.is_file() and read_text(target) == content
+    changed = not target.is_file() or read_text(target) != content
+    if check_only:
+        if changed:
+            click.echo(f"out of date: {target}")
+            raise SystemExit(ExitCode.FINDINGS)
+        click.echo(f"up to date: {target}")
+        raise SystemExit(ExitCode.OK)
     try:
         target.write_text(content, encoding="utf-8")
     except OSError as exc:  # pragma: no cover - filesystem dependent
         click.echo(f"confl: cannot write {target}: {exc}", err=True)
         raise SystemExit(ExitCode.INTERNAL) from None
-    click.echo(("unchanged: " if changed else "updated: ") + str(target))
+    click.echo(("updated: " if changed else "unchanged: ") + str(target))
     raise SystemExit(ExitCode.OK)
 
 
