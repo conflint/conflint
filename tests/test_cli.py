@@ -98,6 +98,14 @@ class TestOtherCommands:
         assert "A=" in result.output
         assert not (tmp_path / ".env.example").exists()
 
+    def test_sync_output_creates_parent_dirs(self, tmp_path, write_files, monkeypatch):
+        write_files(tmp_path, {"app.py": "import os\nx=os.getenv('A')\n"})
+        out = tmp_path / "nested" / "dir" / ".env.example"
+        result = _run(["sync", "--output", str(out)], monkeypatch, tmp_path)
+        assert result.exit_code == 0
+        assert out.exists()
+        assert "A=" in out.read_text(encoding="utf-8")
+
     def test_sync_check_fails_when_out_of_date(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"app.py": "import os\nx=os.getenv('A')\n"})
         result = _run(["sync", "--check"], monkeypatch, tmp_path)

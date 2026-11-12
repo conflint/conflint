@@ -150,6 +150,7 @@ def sync(config_path: str | None, dry_run: bool, check_only: bool, output: str |
         click.echo(f"up to date: {target}")
         raise SystemExit(ExitCode.OK)
     try:
+        target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content.encode("utf-8"))
     except OSError as exc:  # pragma: no cover - filesystem dependent
         click.echo(f"confl: cannot write {target}: {exc}", err=True)
