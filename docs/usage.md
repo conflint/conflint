@@ -45,7 +45,14 @@ Usage: confl sync [OPTIONS]
 Options:
   --config FILE
   --dry-run       print the would-be `.env.example` to stdout
+  --check         fail if the example file would change (does not write)
   --output FILE   write to a custom path (implies a full rewrite)
+```
+
+Use `--check` in CI to ensure the committed `.env.example` stays in sync:
+
+```bash
+confl sync --check
 ```
 
 ## `confl explain KEY`

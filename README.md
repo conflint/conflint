@@ -70,6 +70,7 @@ docker-compose.yml
 | `confl check`         | Run all rules and exit `1` if anything reaches your fail level.     |
 | `confl check --fix`   | Auto-remediate fixable findings (currently: syncs `.env.example`).  |
 | `confl sync`          | Regenerate `.env.example` from code + sources (lossless rewrite).   |
+| `confl sync --check`  | Fail if `.env.example` is out of date (useful in CI).               |
 | `confl explain KEY`   | Trace one key: every read site and every definition site.           |
 | `confl rules`         | List all rules with their default severity.                         |
 | `confl init`          | Write a template `conflint.toml`.                                   |
