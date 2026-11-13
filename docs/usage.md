@@ -19,6 +19,8 @@ Options:
   --config FILE
   --report [github|json|junit|sarif|text]   repeatable; defaults to `text`
   --fail-level [error|warning|info]          exit non-zero at/above this level
+  --select RULES    only run these rule IDs (comma-separated or repeatable)
+  --ignore RULES    disable these rule IDs (comma-separated or repeatable)
   --fix             Auto-remediate fixable findings (syncs `.env.example`)
   --no-color
   --json            shortcut for `--report json`

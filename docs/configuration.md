@@ -15,6 +15,8 @@ require-example = true            # enforce a populated .env.example
 
 enable = { CL003 = "error" }      # raise a rule's severity
 disable = ["CL002", "CL009"]      # turn rules off
+select = ["CL001", "CL003", "CL004"] # only run these rules (optional)
+ignore = ["CL009"]                 # alias for disable
 
 ignore-names = ["CI=true", "NODE_ENV=*"]
 ignore-paths = ["scripts/**", "vendor/**"]
