@@ -68,6 +68,32 @@ class TestCheck:
         assert result.exit_code == 0
 
 
+
+    def test_select_rules_filters_findings(self, tmp_path, write_files, monkeypatch):
+        write_files(
+            tmp_path,
+            {
+                "app.py": "import os\nx = os.environ['MISSING']\n",
+                ".env": "UNUSED=1\n",
+            },
+        )
+        result = _run(["check", str(tmp_path), "--select", "CL001"], monkeypatch, ".")
+        assert result.exit_code == 1
+        assert "CL001" in result.output
+        assert "CL002" not in result.output
+
+    def test_ignore_rules_filters_findings(self, tmp_path, write_files, monkeypatch):
+        write_files(
+            tmp_path,
+            {
+                "app.py": "import os\nx = os.environ['MISSING']\n",
+                ".env": "UNUSED=1\n",
+            },
+        )
+        result = _run(["check", str(tmp_path), "--ignore", "CL001"], monkeypatch, ".")
+        assert result.exit_code == 0
+        assert "CL001" not in result.output
+
 class TestOtherCommands:
     def test_rules(self, monkeypatch):
         result = _run(["rules"], monkeypatch, ".")
