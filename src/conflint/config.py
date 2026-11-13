@@ -71,6 +71,8 @@ _ALLOWED_KEYS = {
     "sources",
     "enable",
     "disable",
+    "ignore",
+    "select",
     "ignore-names",
     "ignore-paths",
     "fail-level",
@@ -93,6 +95,7 @@ class Settings:
     sources: tuple[str, ...] = ()  # empty => all
     enable: dict[str, Severity] = field(default_factory=dict)
     disable: tuple[str, ...] = ()
+    select: tuple[str, ...] = ()
     ignore_names: tuple[str, ...] = ()
     ignore_paths: tuple[str, ...] = ()
     fail_level: Severity = Severity.ERROR
@@ -129,6 +132,8 @@ class Settings:
         return None
 
     def is_disabled(self, rule_id: str) -> bool:
+        if self.select and rule_id not in self.select:
+            return True
         return rule_id in self.disable
 
 
@@ -191,6 +196,12 @@ def _apply(settings: Settings, table: Mapping[str, Any], path: Path) -> None:
         settings.sources = _as_str_tuple(table["sources"], "sources")
     if "disable" in table:
         settings.disable = _as_str_tuple(table["disable"], "disable")
+    if "ignore" in table:
+        merged = list(settings.disable)
+        merged.extend(_as_str_tuple(table["ignore"], "ignore"))
+        settings.disable = tuple(dict.fromkeys(merged))
+    if "select" in table:
+        settings.select = _as_str_tuple(table["select"], "select")
     if "ignore-names" in table:
         settings.ignore_names = _as_str_tuple(table["ignore-names"], "ignore-names")
     if "ignore-paths" in table:
