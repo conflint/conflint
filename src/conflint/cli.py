@@ -64,6 +64,8 @@ def main() -> None:
 @click.option("--config", "config_path", type=click.Path(dir_okay=False))
 @click.option("--report", "report_flags", multiple=True, type=click.Choice(sorted(_REPORTERS)))
 @click.option("--fail-level", type=click.Choice(["error", "warning", "info"]))
+@click.option("--select", "select_rules", multiple=True, help="Only run these rule IDs (comma-separated or repeatable).")
+@click.option("--ignore", "ignore_rules", multiple=True, help="Disable these rule IDs (comma-separated or repeatable).")
 @click.option("--fix", is_flag=True, help="Auto-remediate fixable findings.")
 @click.option("--no-color", "no_color", is_flag=True)
 @click.option("--json", "as_json", is_flag=True, hidden=False)
@@ -75,6 +77,8 @@ def check(
     config_path: str | None,
     report_flags: tuple[str, ...],
     fail_level: str | None,
+    select_rules: tuple[str, ...],
+    ignore_rules: tuple[str, ...],
     fix: bool,
     no_color: bool,
     as_json: bool,
@@ -89,7 +93,7 @@ def check(
         settings = load_settings(
             root,
             config_path=Path(config_path) if config_path else None,
-            overrides=_build_overrides(paths, fail_level, no_color),
+            overrides=_build_overrides(paths, fail_level, no_color, select_rules, ignore_rules),
         )
     except ConflintError as exc:
         click.echo(f"confl: {exc}", err=True)
@@ -298,10 +302,22 @@ def _resolve_root(paths: Sequence[str]) -> Path:
     return first.parent.resolve()
 
 
+def _split_csv(values: Sequence[str]) -> tuple[str, ...]:
+    items: list[str] = []
+    for raw in values:
+        for part in raw.split(","):
+            part = part.strip()
+            if part:
+                items.append(part)
+    return tuple(dict.fromkeys(items))
+
+
 def _build_overrides(
     paths: Sequence[str],
     fail_level: str | None,
     no_color: bool,
+    select_rules: Sequence[str] = (),
+    ignore_rules: Sequence[str] = (),
 ) -> dict[str, object]:
     overrides: dict[str, object] = {}
     if paths:
@@ -324,6 +340,12 @@ def _build_overrides(
         overrides["fail-level"] = fail_level
     if no_color:
         overrides["color"] = False
+    selected = _split_csv(select_rules)
+    if selected:
+        overrides["select"] = selected
+    ignored = _split_csv(ignore_rules)
+    if ignored:
+        overrides["ignore"] = ignored
     return overrides
 
 
