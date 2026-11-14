@@ -169,7 +169,8 @@ def sync(config_path: str | None, dry_run: bool, check_only: bool, output: str |
 @main.command("explain")
 @click.argument("name")
 @click.option("--config", "config_path", type=click.Path(dir_okay=False))
-def explain(name: str, config_path: str | None) -> int:
+@click.option("--json", "as_json", is_flag=True, help="Emit machine-readable JSON.")
+def explain(name: str, config_path: str | None, as_json: bool) -> int:
     """Show where a configuration value is used and defined."""
 
     root = Path.cwd()
@@ -182,6 +183,33 @@ def explain(name: str, config_path: str | None) -> int:
         raise SystemExit(ExitCode.USAGE) from None
     usages = model.usages_by_name().get(name, [])
     entries = model.entries_by_name().get(name, [])
+    if as_json:
+        import json as _json
+
+        payload = {
+            "name": name,
+            "usages": [
+                {
+                    "location": str(u.location.relative_to(model.root)),
+                    "read_via": u.read_via,
+                    "has_default": u.has_default,
+                    "default": u.default,
+                }
+                for u in usages
+            ],
+            "entries": [
+                {
+                    "location": str(e.location.relative_to(model.root)),
+                    "source": e.source,
+                    "value": e.value,
+                    "is_example": e.is_example,
+                }
+                for e in entries
+            ],
+        }
+        click.echo(_json.dumps(payload, indent=2))
+        raise SystemExit(ExitCode.OK if (usages or entries) else ExitCode.FINDINGS)
+
     from rich.console import Console
 
     console = Console()
