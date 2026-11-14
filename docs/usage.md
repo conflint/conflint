@@ -62,6 +62,14 @@ confl sync --check
 Trace one key across the project: every read site, every definition site, and
 the documented example. Helpful when a rule fires and you want the full picture.
 
+```text
+Usage: confl explain [OPTIONS] NAME
+
+Options:
+  --config FILE   path to conflint.toml / pyproject.toml
+  --json          emit machine-readable JSON
+```
+
 ## `confl rules`
 
 List every rule with its default severity. Add `--json` for machine-readable
