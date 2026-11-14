@@ -178,6 +178,21 @@ class TestOtherCommands:
         assert result.output.startswith("confl")
 
 
+
+    def test_explain_json_output(self, tmp_path, write_files, monkeypatch):
+        write_files(
+            tmp_path,
+            {
+                "app.py": "import os\nx = os.getenv('HOST')\n",
+                ".env": "HOST=localhost\n",
+            },
+        )
+        result = _run(["explain", "HOST", "--json"], monkeypatch, tmp_path)
+        assert result.exit_code == 0
+        assert '"name": "HOST"' in result.output
+        assert '"usages"' in result.output
+        assert '"entries"' in result.output
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
