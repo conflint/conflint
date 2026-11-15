@@ -94,6 +94,24 @@ class TestCheck:
         assert result.exit_code == 0
         assert "CL001" not in result.output
 
+
+    def test_exit_zero_forces_success(self, tmp_path, write_files, monkeypatch):
+        write_files(
+            tmp_path,
+            {
+                "app.py": "import os\nx = os.environ['MISSING']\n",
+            },
+        )
+        result = _run(["check", str(tmp_path), "--exit-zero"], monkeypatch, ".")
+        assert result.exit_code == 0
+        assert "CL001" in result.output
+
+    def test_format_alias_for_report(self, tmp_path, write_files, monkeypatch):
+        write_files(tmp_path, {"app.py": "import os\nx = os.getenv('OK')\n", ".env": "OK=1\n", ".env.example": "OK=\n"})
+        result = _run(["check", str(tmp_path), "--format", "json"], monkeypatch, ".")
+        assert result.exit_code == 0
+        assert '"findings"' in result.output
+
 class TestOtherCommands:
     def test_rules(self, monkeypatch):
         result = _run(["rules"], monkeypatch, ".")
