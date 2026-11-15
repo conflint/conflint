@@ -62,7 +62,7 @@ def main() -> None:
 @main.command()
 @click.argument("paths", nargs=-1, type=click.Path())
 @click.option("--config", "config_path", type=click.Path(dir_okay=False))
-@click.option("--report", "report_flags", multiple=True, type=click.Choice(sorted(_REPORTERS)))
+@click.option("--report", "--format", "report_flags", multiple=True, type=click.Choice(sorted(_REPORTERS)), help="Reporter to use (repeatable). --format is an alias.")
 @click.option("--fail-level", type=click.Choice(["error", "warning", "info"]))
 @click.option("--select", "select_rules", multiple=True, help="Only run these rule IDs (comma-separated or repeatable).")
 @click.option("--ignore", "ignore_rules", multiple=True, help="Disable these rule IDs (comma-separated or repeatable).")
@@ -72,6 +72,7 @@ def main() -> None:
 @click.option("--sarif", "as_sarif", is_flag=True)
 @click.option("--github", "as_github", is_flag=True)
 @click.option("--output", type=click.Path(dir_okay=False), help="Write the report to a file.")
+@click.option("--exit-zero", is_flag=True, help="Always exit 0 even if findings are present.")
 def check(
     paths: tuple[str, ...],
     config_path: str | None,
@@ -85,6 +86,7 @@ def check(
     as_sarif: bool,
     as_github: bool,
     output: str | None,
+    exit_zero: bool,
 ) -> int:
     """Lint the project and report configuration drift."""
 
@@ -112,6 +114,8 @@ def check(
         raise SystemExit(ExitCode.INTERNAL) from None
     _emit(reporter_classes, report, settings, output)
 
+    if exit_zero:
+        raise SystemExit(ExitCode.OK)
     if report.has_findings_at_or_above(settings.fail_level):
         raise SystemExit(ExitCode.FINDINGS)
     raise SystemExit(ExitCode.OK)
@@ -392,9 +396,17 @@ def _select_reporters(
     if as_github:
         chosen.append("github")
     if not chosen:
-        chosen.extend(flags)
+        for flag in flags:
+            for part in flag.split(","):
+                part = part.strip()
+                if part:
+                    chosen.append(part)
     if not chosen:
-        chosen.extend(settings.reporters)
+        for item in settings.reporters:
+            for part in item.split(","):
+                part = part.strip()
+                if part:
+                    chosen.append(part)
     unique = list(dict.fromkeys(chosen))
     return [_REPORTERS[name] for name in unique if name in _REPORTERS]
 
