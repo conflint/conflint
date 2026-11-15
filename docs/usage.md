@@ -17,10 +17,11 @@ Usage: confl check [OPTIONS] [PATHS]...
 
 Options:
   --config FILE
-  --report [github|json|junit|sarif|text]   repeatable; defaults to `text`
+  --report, --format [github|json|junit|sarif|text]   repeatable; defaults to `text`
   --fail-level [error|warning|info]          exit non-zero at/above this level
   --select RULES    only run these rule IDs (comma-separated or repeatable)
   --ignore RULES    disable these rule IDs (comma-separated or repeatable)
+  --exit-zero       always exit 0 even if findings are present
   --fix             Auto-remediate fixable findings (syncs `.env.example`)
   --no-color
   --json            shortcut for `--report json`
