@@ -112,6 +112,19 @@ class TestCheck:
         assert result.exit_code == 0
         assert '"findings"' in result.output
 
+
+    def test_quiet_suppresses_summary(self, tmp_path, write_files, monkeypatch):
+        write_files(
+            tmp_path,
+            {
+                "app.py": "import os\nx = os.environ['MISSING']\n",
+            },
+        )
+        result = _run(["check", str(tmp_path), "--quiet"], monkeypatch, ".")
+        assert result.exit_code == 1
+        assert "CL001" in result.output
+        assert "files checked" not in result.output
+
 class TestOtherCommands:
     def test_rules(self, monkeypatch):
         result = _run(["rules"], monkeypatch, ".")
