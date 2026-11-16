@@ -81,6 +81,7 @@ _ALLOWED_KEYS = {
     "entropy-threshold",
     "require-example",
     "reporters",
+    "quiet",
 }
 
 
@@ -104,6 +105,7 @@ class Settings:
     entropy_threshold: float = 3.5
     require_example: bool = True
     reporters: tuple[str, ...] = ("text",)
+    quiet: bool = False
     origin_files: tuple[Path, ...] = ()
 
     def is_name_ignored(self, name: str) -> bool:
@@ -216,6 +218,12 @@ def _apply(settings: Settings, table: Mapping[str, Any], path: Path) -> None:
         if not isinstance(value, bool):
             raise ConfigError("'color' must be a boolean")
         settings.color = value
+
+    if "quiet" in table:
+        value = table["quiet"]
+        if not isinstance(value, bool):
+            raise ConfigError("'quiet' must be a boolean")
+        settings.quiet = value
 
     if "fail-level" in table:
         settings.fail_level = _coerce_severity(table["fail-level"], "fail-level")
