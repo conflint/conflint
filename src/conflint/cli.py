@@ -68,6 +68,7 @@ def main() -> None:
 @click.option("--ignore", "ignore_rules", multiple=True, help="Disable these rule IDs (comma-separated or repeatable).")
 @click.option("--fix", is_flag=True, help="Auto-remediate fixable findings.")
 @click.option("--no-color", "no_color", is_flag=True)
+@click.option("--quiet", "-q", is_flag=True, help="Only show findings (suppress header/summary).")
 @click.option("--json", "as_json", is_flag=True, hidden=False)
 @click.option("--sarif", "as_sarif", is_flag=True)
 @click.option("--github", "as_github", is_flag=True)
@@ -82,6 +83,7 @@ def check(
     ignore_rules: tuple[str, ...],
     fix: bool,
     no_color: bool,
+    quiet: bool,
     as_json: bool,
     as_sarif: bool,
     as_github: bool,
@@ -95,7 +97,7 @@ def check(
         settings = load_settings(
             root,
             config_path=Path(config_path) if config_path else None,
-            overrides=_build_overrides(paths, fail_level, no_color, select_rules, ignore_rules),
+            overrides=_build_overrides(paths, fail_level, no_color, select_rules, ignore_rules, quiet),
         )
     except ConflintError as exc:
         click.echo(f"confl: {exc}", err=True)
@@ -350,6 +352,7 @@ def _build_overrides(
     no_color: bool,
     select_rules: Sequence[str] = (),
     ignore_rules: Sequence[str] = (),
+    quiet: bool = False,
 ) -> dict[str, object]:
     overrides: dict[str, object] = {}
     if paths:
@@ -372,6 +375,8 @@ def _build_overrides(
         overrides["fail-level"] = fail_level
     if no_color:
         overrides["color"] = False
+    if quiet:
+        overrides["quiet"] = True
     selected = _split_csv(select_rules)
     if selected:
         overrides["select"] = selected
