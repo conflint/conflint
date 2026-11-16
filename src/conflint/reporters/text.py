@@ -40,32 +40,35 @@ class TextReporter(Reporter):
             highlight=False,
         )
 
-        header = Table.grid(padding=(0, 1))
-        header.add_column(style="bold", justify="right")
-        header.add_column()
-        header.add_row(
-            "conflint",
-            f"checked {report.files_scanned} files "
-            f"({report.usages} config reads, {report.entries} definitions) in {humanize_ms(report.duration_ms)}",
-        )
-        console.print(header)
-        console.print("")
+        if not settings.quiet:
+            header = Table.grid(padding=(0, 1))
+            header.add_column(style="bold", justify="right")
+            header.add_column()
+            header.add_row(
+                "conflint",
+                f"checked {report.files_scanned} files "
+                f"({report.usages} config reads, {report.entries} definitions) in {humanize_ms(report.duration_ms)}",
+            )
+            console.print(header)
+            console.print("")
 
         groups = self._group_by_file(report.sorted_findings(), settings.root)
         if not groups:
-            console.print("[green bold]No configuration issues found.[/green bold]")
+            if not settings.quiet:
+                console.print("[green bold]No configuration issues found.[/green bold]")
         else:
             self._print_groups(console, groups)
 
-        counts = report.count_by_severity()
-        summary = (
-            f"[bold]{report.files_scanned} files checked[/bold] - "
-            f"[red]{counts[Severity.ERROR.value]}[/red] errors, "
-            f"[yellow]{counts[Severity.WARNING.value]}[/yellow] warnings, "
-            f"[cyan]{counts[Severity.INFO.value]}[/cyan] infos"
-        )
-        console.print("")
-        console.print(summary)
+        if not settings.quiet:
+            counts = report.count_by_severity()
+            summary = (
+                f"[bold]{report.files_scanned} files checked[/bold] - "
+                f"[red]{counts[Severity.ERROR.value]}[/red] errors, "
+                f"[yellow]{counts[Severity.WARNING.value]}[/yellow] warnings, "
+                f"[cyan]{counts[Severity.INFO.value]}[/cyan] infos"
+            )
+            console.print("")
+            console.print(summary)
         return cast(io.StringIO, console.file).getvalue()
 
     @staticmethod
