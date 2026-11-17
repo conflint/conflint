@@ -23,6 +23,7 @@ Options:
   --ignore RULES    disable these rule IDs (comma-separated or repeatable)
   --exit-zero       always exit 0 even if findings are present
   --quiet, -q       only show findings (suppress header/summary)
+  --verbose, -v     enable debug logging
   --fix             Auto-remediate fixable findings (syncs `.env.example`)
   --no-color
   --json            shortcut for `--report json`
@@ -85,6 +86,11 @@ Write a commented template `conflint.toml` in the current directory.
 ## `confl version`
 
 Print the installed version.
+
+## Environment variables
+
+- `NO_COLOR` - disable colored output (any value).
+- `CONFLINT_CONFIG` - default config file path when `--config` is not provided.
 
 ## Exit codes
 
