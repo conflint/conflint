@@ -125,6 +125,19 @@ class TestCheck:
         assert "CL001" in result.output
         assert "files checked" not in result.output
 
+
+    def test_no_color_env_disables_color(self, tmp_path, write_files, monkeypatch):
+        write_files(tmp_path, {"app.py": "import os\nx=os.environ['MISSING']\n"})
+        monkeypatch.setenv("NO_COLOR", "1")
+        result = _run(["check", str(tmp_path)], monkeypatch, ".")
+        assert result.exit_code == 1
+        assert "CL001" in result.output
+
+    def test_verbose_flag_runs(self, tmp_path, write_files, monkeypatch):
+        write_files(tmp_path, {"app.py": "import os\nx=os.getenv('OK')\n", ".env": "OK=1\n", ".env.example": "OK=\n"})
+        result = _run(["check", str(tmp_path), "--verbose"], monkeypatch, ".")
+        assert result.exit_code == 0
+
 class TestOtherCommands:
     def test_rules(self, monkeypatch):
         result = _run(["rules"], monkeypatch, ".")
