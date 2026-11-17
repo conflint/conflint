@@ -11,6 +11,7 @@ The command name is :program:`confl` (the PyPI package is ``conflint``)::
 from __future__ import annotations
 
 import logging
+import os
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -69,6 +70,7 @@ def main() -> None:
 @click.option("--fix", is_flag=True, help="Auto-remediate fixable findings.")
 @click.option("--no-color", "no_color", is_flag=True)
 @click.option("--quiet", "-q", is_flag=True, help="Only show findings (suppress header/summary).")
+@click.option("--verbose", "-v", is_flag=True, help="Enable debug logging.")
 @click.option("--json", "as_json", is_flag=True, hidden=False)
 @click.option("--sarif", "as_sarif", is_flag=True)
 @click.option("--github", "as_github", is_flag=True)
@@ -84,6 +86,7 @@ def check(
     fix: bool,
     no_color: bool,
     quiet: bool,
+    verbose: bool,
     as_json: bool,
     as_sarif: bool,
     as_github: bool,
@@ -92,11 +95,14 @@ def check(
 ) -> int:
     """Lint the project and report configuration drift."""
 
+    if verbose:
+        logging.basicConfig(level=logging.DEBUG, format="%(name)s: %(message)s")
     root = _resolve_root(paths)
+    config_env = config_path or os.environ.get("CONFLINT_CONFIG")
     try:
         settings = load_settings(
             root,
-            config_path=Path(config_path) if config_path else None,
+            config_path=Path(config_env) if config_env else None,
             overrides=_build_overrides(paths, fail_level, no_color, select_rules, ignore_rules, quiet),
         )
     except ConflintError as exc:
@@ -140,8 +146,9 @@ def sync(config_path: str | None, dry_run: bool, check_only: bool, output: str |
     """Regenerate the .env.example from code + config sources."""
 
     root = Path.cwd()
+    config_env = config_path or os.environ.get("CONFLINT_CONFIG")
     try:
-        settings = load_settings(root, config_path=Path(config_path) if config_path else None)
+        settings = load_settings(root, config_path=Path(config_env) if config_env else None)
         model = Analyzer(settings).collect()
     except ConflintError as exc:
         click.echo(f"confl: {exc}", err=True)
@@ -180,8 +187,9 @@ def explain(name: str, config_path: str | None, as_json: bool) -> int:
     """Show where a configuration value is used and defined."""
 
     root = Path.cwd()
+    config_env = config_path or os.environ.get("CONFLINT_CONFIG")
     try:
-        settings = load_settings(root, config_path=Path(config_path) if config_path else None)
+        settings = load_settings(root, config_path=Path(config_env) if config_env else None)
         analyzer = Analyzer(settings)
         model = analyzer.collect()
     except ConflintError as exc:
@@ -373,7 +381,7 @@ def _build_overrides(
             overrides["include"] = tuple(includes)
     if fail_level:
         overrides["fail-level"] = fail_level
-    if no_color:
+    if no_color or os.environ.get("NO_COLOR"):
         overrides["color"] = False
     if quiet:
         overrides["quiet"] = True
