@@ -84,3 +84,9 @@ def test_ignore_name_partial(tmp_path):
     settings.ignore_names = ("CI*",)
     assert settings.is_name_ignored("CI") is True
     assert settings.is_name_ignored("NODE_ENV") is False
+
+
+def test_quiet_config(tmp_path):
+    (tmp_path / "conflint.toml").write_text('quiet = true\n', encoding="utf-8")
+    settings = load_settings(tmp_path)
+    assert settings.quiet is True
