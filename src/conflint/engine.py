@@ -146,6 +146,12 @@ class Analyzer:
         return entries
 
     def _run_rules(self, model: Config) -> list[Finding]:
+        known = set(self._rules.keys())
+        requested = set(self.settings.select) | set(self.settings.disable)
+        unknown = sorted(requested - known)
+        if unknown:
+            raise RuleError(f"unknown rule id(s): {', '.join(unknown)}")
+
         findings: list[Finding] = []
         for rule_id, rule in self._rules.items():
             if self.settings.is_disabled(rule_id):
