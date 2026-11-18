@@ -20,7 +20,7 @@ import click
 from conflint.__about__ import __version__
 from conflint.config import Settings, load_settings
 from conflint.engine import Analyzer
-from conflint.exceptions import ConflintError, ExitCode
+from conflint.exceptions import ConflintError, ExitCode, RuleError
 from conflint.models import Report
 from conflint.registry import get_rules
 from conflint.reporters import (
@@ -117,6 +117,9 @@ def check(
         if fix:
             _autofix(analyzer, settings)
         report = analyzer.run()
+    except RuleError as exc:
+        click.echo(f"confl: {exc}", err=True)
+        raise SystemExit(ExitCode.USAGE) from None
     except ConflintError as exc:
         click.echo(f"confl: {exc}", err=True)
         raise SystemExit(ExitCode.INTERNAL) from None
@@ -385,10 +388,10 @@ def _build_overrides(
         overrides["color"] = False
     if quiet:
         overrides["quiet"] = True
-    selected = _split_csv(select_rules)
+    selected = tuple(x.upper() for x in _split_csv(select_rules))
     if selected:
         overrides["select"] = selected
-    ignored = _split_csv(ignore_rules)
+    ignored = tuple(x.upper() for x in _split_csv(ignore_rules))
     if ignored:
         overrides["ignore"] = ignored
     return overrides
