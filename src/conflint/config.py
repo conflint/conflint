@@ -197,13 +197,13 @@ def _apply(settings: Settings, table: Mapping[str, Any], path: Path) -> None:
     if "sources" in table:
         settings.sources = _as_str_tuple(table["sources"], "sources")
     if "disable" in table:
-        settings.disable = _as_str_tuple(table["disable"], "disable")
+        settings.disable = tuple(x.upper() for x in _as_str_tuple(table["disable"], "disable"))
     if "ignore" in table:
         merged = list(settings.disable)
-        merged.extend(_as_str_tuple(table["ignore"], "ignore"))
+        merged.extend(x.upper() for x in _as_str_tuple(table["ignore"], "ignore"))
         settings.disable = tuple(dict.fromkeys(merged))
     if "select" in table:
-        settings.select = _as_str_tuple(table["select"], "select")
+        settings.select = tuple(x.upper() for x in _as_str_tuple(table["select"], "select"))
     if "ignore-names" in table:
         settings.ignore_names = _as_str_tuple(table["ignore-names"], "ignore-names")
     if "ignore-paths" in table:
