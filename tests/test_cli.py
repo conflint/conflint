@@ -138,6 +138,26 @@ class TestCheck:
         result = _run(["check", str(tmp_path), "--verbose"], monkeypatch, ".")
         assert result.exit_code == 0
 
+
+    def test_unknown_rule_id_errors(self, tmp_path, write_files, monkeypatch):
+        write_files(tmp_path, {"app.py": "import os\nx=os.getenv('A')\n", ".env": "A=1\n", ".env.example": "A=\n"})
+        result = _run(["check", str(tmp_path), "--select", "CL999"], monkeypatch, ".")
+        assert result.exit_code == 2
+        assert "unknown rule id" in result.output
+
+    def test_rule_selection_case_insensitive(self, tmp_path, write_files, monkeypatch):
+        write_files(
+            tmp_path,
+            {
+                "app.py": "import os\nx = os.environ['MISSING']\n",
+                ".env": "UNUSED=1\n",
+            },
+        )
+        result = _run(["check", str(tmp_path), "--select", "cl001"], monkeypatch, ".")
+        assert result.exit_code == 1
+        assert "CL001" in result.output
+        assert "CL002" not in result.output
+
 class TestOtherCommands:
     def test_rules(self, monkeypatch):
         result = _run(["rules"], monkeypatch, ".")
