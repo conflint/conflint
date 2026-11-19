@@ -92,6 +92,11 @@ Print the installed version.
 - `NO_COLOR` - disable colored output (any value).
 - `CONFLINT_CONFIG` - default config file path when `--config` is not provided.
 
+## Troubleshooting
+
+- **No files were scanned**: confirm the paths you passed and your `include`/`exclude` settings.
+- **A rule ID is unknown**: run `confl rules` to see valid IDs.
+
 ## Exit codes
 
 | Code | Meaning |
