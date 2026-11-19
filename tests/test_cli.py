@@ -158,6 +158,12 @@ class TestCheck:
         assert "CL001" in result.output
         assert "CL002" not in result.output
 
+
+    def test_warns_when_no_files_scanned(self, tmp_path, monkeypatch):
+        result = _run(["check", str(tmp_path)], monkeypatch, ".")
+        assert result.exit_code == 0
+        assert "No files were scanned" in result.output
+
 class TestOtherCommands:
     def test_rules(self, monkeypatch):
         result = _run(["rules"], monkeypatch, ".")
