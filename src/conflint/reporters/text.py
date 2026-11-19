@@ -55,7 +55,10 @@ class TextReporter(Reporter):
         groups = self._group_by_file(report.sorted_findings(), settings.root)
         if not groups:
             if not settings.quiet:
-                console.print("[green bold]No configuration issues found.[/green bold]")
+                if report.files_scanned == 0:
+                    console.print("[yellow]No files were scanned. Check your paths or include/exclude settings.[/yellow]")
+                else:
+                    console.print("[green bold]No configuration issues found.[/green bold]")
         else:
             self._print_groups(console, groups)
 
