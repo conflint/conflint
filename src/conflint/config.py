@@ -262,24 +262,27 @@ def load_settings(
 
     root = root.resolve()
     settings = Settings(root=root)
+    overrides = dict(overrides or {})
+    no_config = bool(overrides.pop("no_config", False))
 
-    pyproject = root / "pyproject.toml"
-    if pyproject.is_file():
-        table = _extract_table(_read_toml(pyproject), pyproject, nested=True)
-        if table:
-            _apply(settings, table, pyproject)
+    if not no_config:
+        pyproject = root / "pyproject.toml"
+        if pyproject.is_file():
+            table = _extract_table(_read_toml(pyproject), pyproject, nested=True)
+            if table:
+                _apply(settings, table, pyproject)
 
-    for candidate in (root / "conflint.toml", root / ".conflint.toml"):
-        if candidate.is_file():
-            _apply(
-                settings, _extract_table(_read_toml(candidate), candidate, nested=False), candidate
-            )
+        for candidate in (root / "conflint.toml", root / ".conflint.toml"):
+            if candidate.is_file():
+                _apply(
+                    settings, _extract_table(_read_toml(candidate), candidate, nested=False), candidate
+                )
 
-    if config_path is not None:
-        path = Path(config_path)
-        if not path.is_absolute():
-            path = root / path
-        _apply(settings, _extract_table(_read_toml(path), path, nested=False), path)
+        if config_path is not None:
+            path = Path(config_path)
+            if not path.is_absolute():
+                path = root / path
+            _apply(settings, _extract_table(_read_toml(path), path, nested=False), path)
 
     if overrides:
         _apply(settings, {k: v for k, v in overrides.items() if v is not None}, root / "<cli>")
