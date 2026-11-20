@@ -164,6 +164,21 @@ class TestCheck:
         assert result.exit_code == 0
         assert "No files were scanned" in result.output
 
+
+    def test_no_config_ignores_config_file(self, tmp_path, write_files, monkeypatch):
+        write_files(
+            tmp_path,
+            {
+                "app.py": "import os\nx = os.environ['MISSING']\n",
+                ".env": "UNUSED=1\n",
+                "conflint.toml": 'select = ["CL002"]\n',
+            },
+        )
+        # config would select only CL002, but --no-config should ignore it
+        result = _run(["check", str(tmp_path), "--no-config"], monkeypatch, ".")
+        assert result.exit_code == 1
+        assert "CL001" in result.output
+
 class TestOtherCommands:
     def test_rules(self, monkeypatch):
         result = _run(["rules"], monkeypatch, ".")
