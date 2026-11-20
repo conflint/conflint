@@ -63,6 +63,7 @@ def main() -> None:
 @main.command()
 @click.argument("paths", nargs=-1, type=click.Path())
 @click.option("--config", "config_path", type=click.Path(dir_okay=False))
+@click.option("--no-config", is_flag=True, help="Ignore conflint.toml / pyproject.toml config files.")
 @click.option("--report", "--format", "report_flags", multiple=True, type=click.Choice(sorted(_REPORTERS)), help="Reporter to use (repeatable). --format is an alias.")
 @click.option("--fail-level", type=click.Choice(["error", "warning", "info"]))
 @click.option("--select", "select_rules", multiple=True, help="Only run these rule IDs (comma-separated or repeatable).")
@@ -79,6 +80,7 @@ def main() -> None:
 def check(
     paths: tuple[str, ...],
     config_path: str | None,
+    no_config: bool,
     report_flags: tuple[str, ...],
     fail_level: str | None,
     select_rules: tuple[str, ...],
@@ -100,10 +102,13 @@ def check(
     root = _resolve_root(paths)
     config_env = config_path or os.environ.get("CONFLINT_CONFIG")
     try:
+        overrides = _build_overrides(paths, fail_level, no_color, select_rules, ignore_rules, quiet)
+        if no_config:
+            overrides["no_config"] = True
         settings = load_settings(
             root,
             config_path=Path(config_env) if config_env else None,
-            overrides=_build_overrides(paths, fail_level, no_color, select_rules, ignore_rules, quiet),
+            overrides=overrides,
         )
     except ConflintError as exc:
         click.echo(f"confl: {exc}", err=True)
