@@ -142,6 +142,7 @@ def check(
 # --------------------------------------------------------------------------
 @main.command()
 @click.option("--config", "config_path", type=click.Path(dir_okay=False))
+@click.option("--no-config", is_flag=True, help="Ignore conflint.toml / pyproject.toml config files.")
 @click.option("--dry-run", is_flag=True, help="Print the generated file without writing.")
 @click.option(
     "--check",
@@ -150,13 +151,14 @@ def check(
     help="Fail if the example file would change (does not write).",
 )
 @click.option("--output", type=click.Path(dir_okay=False), help="Example file to write/update.")
-def sync(config_path: str | None, dry_run: bool, check_only: bool, output: str | None) -> int:
+def sync(config_path: str | None, no_config: bool, dry_run: bool, check_only: bool, output: str | None) -> int:
     """Regenerate the .env.example from code + config sources."""
 
     root = Path.cwd()
     config_env = config_path or os.environ.get("CONFLINT_CONFIG")
     try:
-        settings = load_settings(root, config_path=Path(config_env) if config_env else None)
+        overrides = {"no_config": True} if no_config else None
+        settings = load_settings(root, config_path=Path(config_env) if config_env else None, overrides=overrides)
         model = Analyzer(settings).collect()
     except ConflintError as exc:
         click.echo(f"confl: {exc}", err=True)
