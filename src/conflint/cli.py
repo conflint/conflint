@@ -290,10 +290,11 @@ def rules(as_json: bool) -> int:
 
         click.echo(_json.dumps(items, indent=2))
         raise SystemExit(ExitCode.OK)
-    click.echo(f"{'Rule':<8} {'Severity':<9} {'Name':<16} Description")
+    click.echo(f"{'Rule':<8} {'Severity':<9} {'Fix':<5} {'Name':<16} Description")
     for item in items:
+        fix = "yes" if item["fixable"] else "no"
         click.echo(
-            f"{item['id']:<8} {item['severity']:<9} {item['name']:<16} {item['description']}"
+            f"{item['id']:<8} {item['severity']:<9} {fix:<5} {item['name']:<16} {item['description']}"
         )
     raise SystemExit(ExitCode.OK)
 
@@ -333,9 +334,15 @@ def init(force: bool) -> int:
 
 
 @main.command()
-def version() -> int:
+@click.option("--json", "as_json", is_flag=True, help="Emit machine-readable JSON.")
+def version(as_json: bool) -> int:
     """Print the installed version."""
 
+    if as_json:
+        import json as _json
+
+        click.echo(_json.dumps({"name": "conflint", "version": __version__}))
+        raise SystemExit(ExitCode.OK)
     click.echo(f"confl {__version__}")
     raise SystemExit(ExitCode.OK)
 

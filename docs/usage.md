@@ -76,8 +76,8 @@ Options:
 
 ## `confl rules`
 
-List every rule with its default severity. Add `--json` for machine-readable
-output.
+List every rule with its default severity and whether it is auto-fixable.
+Add `--json` for machine-readable output.
 
 ## `confl init`
 
@@ -86,7 +86,7 @@ Write a commented template `conflint.toml` in the current directory.
 
 ## `confl version`
 
-Print the installed version.
+Print the installed version. Use `--json` for machine-readable output.
 
 ## Environment variables
 
