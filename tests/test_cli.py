@@ -278,6 +278,21 @@ class TestOtherCommands:
         assert '"usages"' in result.output
         assert '"entries"' in result.output
 
+
+    def test_rules_shows_fixable_column(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        result = CliRunner().invoke(main, ["rules"], catch_exceptions=False)
+        assert result.exit_code == 0
+        assert "Fix" in result.output
+
+
+    def test_version_json(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        result = CliRunner().invoke(main, ["version", "--json"], catch_exceptions=False)
+        assert result.exit_code == 0
+        assert '"version"' in result.output
+        assert '"conflint"' in result.output
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
