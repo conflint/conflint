@@ -192,14 +192,16 @@ def sync(config_path: str | None, no_config: bool, dry_run: bool, check_only: bo
 @main.command("explain")
 @click.argument("name")
 @click.option("--config", "config_path", type=click.Path(dir_okay=False))
+@click.option("--no-config", is_flag=True, help="Ignore conflint.toml / pyproject.toml config files.")
 @click.option("--json", "as_json", is_flag=True, help="Emit machine-readable JSON.")
-def explain(name: str, config_path: str | None, as_json: bool) -> int:
+def explain(name: str, config_path: str | None, no_config: bool, as_json: bool) -> int:
     """Show where a configuration value is used and defined."""
 
     root = Path.cwd()
     config_env = config_path or os.environ.get("CONFLINT_CONFIG")
     try:
-        settings = load_settings(root, config_path=Path(config_env) if config_env else None)
+        overrides = {"no_config": True} if no_config else None
+        settings = load_settings(root, config_path=Path(config_env) if config_env else None, overrides=overrides)
         analyzer = Analyzer(settings)
         model = analyzer.collect()
     except ConflintError as exc:
