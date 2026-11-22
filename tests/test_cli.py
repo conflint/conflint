@@ -293,6 +293,20 @@ class TestOtherCommands:
         assert '"version"' in result.output
         assert '"conflint"' in result.output
 
+
+    def test_explain_no_config_ignores_config(self, tmp_path, write_files, monkeypatch):
+        write_files(
+            tmp_path,
+            {
+                "app.py": "import os\nx = os.getenv('HOST')\n",
+                ".env": "HOST=localhost\n",
+                "conflint.toml": 'select = ["CL002"]\n',
+            },
+        )
+        result = _run(["explain", "HOST", "--no-config"], monkeypatch, tmp_path)
+        assert result.exit_code == 0
+        assert "HOST" in result.output
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
