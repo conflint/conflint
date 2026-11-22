@@ -71,6 +71,7 @@ Usage: confl explain [OPTIONS] NAME
 
 Options:
   --config FILE   path to conflint.toml / pyproject.toml
+  --no-config     ignore conflint.toml / pyproject.toml config files
   --json          emit machine-readable JSON
 ```
 
