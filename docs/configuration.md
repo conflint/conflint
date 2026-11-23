@@ -58,6 +58,7 @@ Unknown keys raise a configuration error so typos surface immediately.
 | `fail-level` | `error`/`warning`/`info` | `error` | exit threshold for `check` |
 | `example-files` | list of names | system defaults | example/template files |
 | `color` | bool | auto | ANSI in text output |
+| `quiet` | bool | `false` | suppress non-finding text output |
 | `entropy-threshold` | float | `3.5` | CL004 sensitivity |
 | `require-example` | bool | `true` | require a populated example file |
 | `reporters` | list of names | `["text"]` | default output for `check` |
