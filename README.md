@@ -178,6 +178,7 @@ confl check --json --output report.json   # write to a file
 
 - **No files were scanned**: check the path you passed and `include`/`exclude` settings in `conflint.toml`.
 - **Unknown rule ID**: run `confl rules` to list valid rule IDs (rule selection is case-insensitive).
+- **Need CI to catch drift**: run `confl sync --check` to fail when `.env.example` is out of date.
 
 ## Development
 
