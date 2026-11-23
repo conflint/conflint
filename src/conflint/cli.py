@@ -214,6 +214,7 @@ def explain(name: str, config_path: str | None, no_config: bool, as_json: bool) 
 
         payload = {
             "name": name,
+            "found": bool(usages or entries),
             "usages": [
                 {
                     "location": str(u.location.relative_to(model.root)),
