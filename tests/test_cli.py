@@ -307,6 +307,20 @@ class TestOtherCommands:
         assert result.exit_code == 0
         assert "HOST" in result.output
 
+
+    def test_sync_no_config_flag(self, tmp_path, write_files, monkeypatch):
+        write_files(
+            tmp_path,
+            {
+                "app.py": "import os\nx=os.getenv('A')\n",
+                "conflint.toml": 'example-files = [".env.sample"]\n',
+            },
+        )
+        # with --no-config, default example file should be used (.env.example)
+        result = _run(["sync", "--no-config"], monkeypatch, tmp_path)
+        assert result.exit_code == 0
+        assert (tmp_path / ".env.example").exists()
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
