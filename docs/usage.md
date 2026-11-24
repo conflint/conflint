@@ -77,6 +77,8 @@ Options:
   --json          emit machine-readable JSON
 ```
 
+JSON output includes a `found` boolean plus `usages` and `entries` arrays.
+
 ## `confl rules`
 
 List every rule with its default severity and whether it is auto-fixable.
