@@ -275,6 +275,7 @@ class TestOtherCommands:
         result = _run(["explain", "HOST", "--json"], monkeypatch, tmp_path)
         assert result.exit_code == 0
         assert '"name": "HOST"' in result.output
+        assert '"found": true' in result.output.lower() or '"found": true' in result.output
         assert '"usages"' in result.output
         assert '"entries"' in result.output
 
