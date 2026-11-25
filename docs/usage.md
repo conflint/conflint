@@ -82,7 +82,7 @@ JSON output includes a `found` boolean plus `usages` and `entries` arrays.
 ## `confl rules`
 
 List every rule with its default severity and whether it is auto-fixable.
-Add `--json` for machine-readable output.
+Add `--json` for machine-readable output. The text output includes a total rule count.
 
 ## `confl init`
 
