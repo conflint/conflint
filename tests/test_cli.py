@@ -285,6 +285,7 @@ class TestOtherCommands:
         result = CliRunner().invoke(main, ["rules"], catch_exceptions=False)
         assert result.exit_code == 0
         assert "Fix" in result.output
+        assert "rules" in result.output.lower()
 
 
     def test_version_json(self, monkeypatch, tmp_path):
