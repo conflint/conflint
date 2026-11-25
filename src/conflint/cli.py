@@ -302,6 +302,7 @@ def rules(as_json: bool) -> int:
         click.echo(
             f"{item['id']:<8} {item['severity']:<9} {fix:<5} {item['name']:<16} {item['description']}"
         )
+    click.echo(f"\n{len(items)} rules")
     raise SystemExit(ExitCode.OK)
 
 
