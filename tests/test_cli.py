@@ -322,6 +322,13 @@ class TestOtherCommands:
         assert result.exit_code == 0
         assert (tmp_path / ".env.example").exists()
 
+
+    def test_explain_unknown_json(self, tmp_path, monkeypatch):
+        (tmp_path / "app.py").write_text("x=1\n")
+        result = _run(["explain", "NOPE", "--json"], monkeypatch, tmp_path)
+        assert result.exit_code == 1
+        assert '"found": false' in result.output.lower() or '"found": false' in result.output
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
