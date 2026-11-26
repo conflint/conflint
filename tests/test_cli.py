@@ -330,6 +330,15 @@ class TestOtherCommands:
         assert result.exit_code == 1
         assert '"found": false' in result.output.lower() or '"found": false' in result.output
 
+
+    def test_output_creates_parent_dirs(self, tmp_path, write_files, monkeypatch):
+        write_files(tmp_path, {"app.py": "import os\nx=os.environ['MISSING']\n"})
+        out = tmp_path / "reports" / "out.json"
+        result = _run(["check", str(tmp_path), "--json", "--output", str(out)], monkeypatch, ".")
+        assert result.exit_code == 1
+        assert out.exists()
+        assert '"findings"' in out.read_text(encoding="utf-8")
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
