@@ -456,6 +456,7 @@ def _emit(
     if output is not None and len(rendered) == 1:
         path = Path(output)
         try:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(rendered[0][1], encoding="utf-8")
         except OSError as exc:  # pragma: no cover
             click.echo(f"confl: cannot write {path}: {exc}", err=True)
