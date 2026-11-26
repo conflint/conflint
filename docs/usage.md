@@ -30,7 +30,7 @@ Options:
   --json            shortcut for `--report json`
   --sarif           shortcut for `--report sarif`
   --github          shortcut for `--report github`
-  --output FILE     write the report to a file instead of stdout
+  --output FILE     write the report to a file instead of stdout (parent dirs are created)
 ```
 
 Positional `PATHS` may be files or directories. Directory arguments keep the
