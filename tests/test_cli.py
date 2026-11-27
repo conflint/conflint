@@ -339,6 +339,14 @@ class TestOtherCommands:
         assert out.exists()
         assert '"findings"' in out.read_text(encoding="utf-8")
 
+
+    def test_quiet_does_not_affect_json(self, tmp_path, write_files, monkeypatch):
+        write_files(tmp_path, {"app.py": "import os\nx=os.environ['MISSING']\n"})
+        result = _run(["check", str(tmp_path), "--json", "--quiet"], monkeypatch, ".")
+        assert result.exit_code == 1
+        assert '"findings"' in result.output
+        assert '"rule_id": "CL001"' in result.output
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
