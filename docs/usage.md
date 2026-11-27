@@ -23,7 +23,7 @@ Options:
   --select RULES    only run these rule IDs (comma-separated or repeatable)
   --ignore RULES    disable these rule IDs (comma-separated or repeatable)
   --exit-zero       always exit 0 even if findings are present
-  --quiet, -q       only show findings (suppress header/summary)
+  --quiet, -q       only show findings (suppress header/summary; text reporter only)
   --verbose, -v     enable debug logging
   --fix             Auto-remediate fixable findings (syncs `.env.example`)
   --no-color
