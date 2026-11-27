@@ -163,6 +163,7 @@ class TestCheck:
         result = _run(["check", str(tmp_path)], monkeypatch, ".")
         assert result.exit_code == 0
         assert "No files were scanned" in result.output
+        assert "Tip:" in result.output
 
 
     def test_no_config_ignores_config_file(self, tmp_path, write_files, monkeypatch):
