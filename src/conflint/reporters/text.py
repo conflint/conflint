@@ -57,6 +57,7 @@ class TextReporter(Reporter):
             if not settings.quiet:
                 if report.files_scanned == 0:
                     console.print("[yellow]No files were scanned. Check your paths or include/exclude settings.[/yellow]")
+                    console.print("[dim]Tip: pass a directory path or adjust include/exclude in conflint.toml.[/dim]")
                 else:
                     console.print("[green bold]No configuration issues found.[/green bold]")
         else:
