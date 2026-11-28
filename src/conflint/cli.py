@@ -239,7 +239,7 @@ def explain(name: str, config_path: str | None, no_config: bool, as_json: bool) 
 
     from rich.console import Console
 
-    console = Console()
+    console = Console(no_color=not settings.color if settings.color is not None else False)
     if not usages and not entries:
         console.print(f"[red]'{name}' is not used or defined anywhere.[/red]")
         console.print("[dim]Tip: run `confl rules` or check your --config/--no-config settings.[/dim]")
