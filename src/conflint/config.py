@@ -156,7 +156,7 @@ def _coerce_severity(value: Any, key: str) -> Severity:
         return Severity.coerce(value)
     except ValueError as exc:
         raise ConfigError(
-            f"'{key}': invalid severity {value!r} (expected error/warning/info)"
+            f"'{key}': invalid severity {value!r} (expected error, warning, or info)"
         ) from exc
 
 
