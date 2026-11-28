@@ -348,6 +348,14 @@ class TestOtherCommands:
         assert '"findings"' in result.output
         assert '"rule_id": "CL001"' in result.output
 
+
+    def test_explain_respects_no_color(self, tmp_path, write_files, monkeypatch):
+        write_files(tmp_path, {"app.py": "import os\nx=os.getenv('HOST')\n", ".env": "HOST=localhost\n"})
+        monkeypatch.setenv("NO_COLOR", "1")
+        result = _run(["explain", "HOST"], monkeypatch, tmp_path)
+        assert result.exit_code == 0
+        assert "HOST" in result.output
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
