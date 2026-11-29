@@ -90,3 +90,9 @@ def test_quiet_config(tmp_path):
     (tmp_path / "conflint.toml").write_text('quiet = true\n', encoding="utf-8")
     settings = load_settings(tmp_path)
     assert settings.quiet is True
+
+
+def test_select_config_normalizes_case(tmp_path):
+    (tmp_path / "conflint.toml").write_text('select = ["cl001", "CL002"]\n', encoding="utf-8")
+    settings = load_settings(tmp_path)
+    assert settings.select == ("CL001", "CL002")
