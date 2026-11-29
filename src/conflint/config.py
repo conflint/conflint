@@ -143,12 +143,17 @@ def _as_str_tuple(value: Any, key: str) -> tuple[str, ...]:
     if value is None:
         return ()
     if isinstance(value, str):
-        return (value,)
-    if isinstance(value, (list, tuple)):
+        items = (value,)
+    elif isinstance(value, (list, tuple)):
         if not all(isinstance(v, str) for v in value):
             raise ConfigError(f"'{key}' must be a list of strings")
-        return tuple(value)
-    raise ConfigError(f"'{key}' must be a string or list of strings")
+        items = tuple(value)
+    else:
+        raise ConfigError(f"'{key}' must be a string or list of strings")
+    cleaned = tuple(item.strip() for item in items)
+    if any(not item for item in cleaned):
+        raise ConfigError(f"'{key}' must not contain empty strings")
+    return cleaned
 
 
 def _coerce_severity(value: Any, key: str) -> Severity:
