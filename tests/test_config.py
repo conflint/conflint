@@ -96,3 +96,9 @@ def test_select_config_normalizes_case(tmp_path):
     (tmp_path / "conflint.toml").write_text('select = ["cl001", "CL002"]\n', encoding="utf-8")
     settings = load_settings(tmp_path)
     assert settings.select == ("CL001", "CL002")
+
+
+def test_ignore_config_alias_merges_disable(tmp_path):
+    (tmp_path / "conflint.toml").write_text('disable = ["CL001"]\nignore = ["cl002"]\n', encoding="utf-8")
+    settings = load_settings(tmp_path)
+    assert settings.disable == ("CL001", "CL002")
