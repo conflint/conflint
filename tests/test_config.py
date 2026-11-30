@@ -102,3 +102,13 @@ def test_ignore_config_alias_merges_disable(tmp_path):
     (tmp_path / "conflint.toml").write_text('disable = ["CL001"]\nignore = ["cl002"]\n', encoding="utf-8")
     settings = load_settings(tmp_path)
     assert settings.disable == ("CL001", "CL002")
+
+
+def test_empty_string_in_list_rejected(tmp_path):
+    (tmp_path / "conflint.toml").write_text('disable = ["CL001", ""]\n', encoding="utf-8")
+    try:
+        load_settings(tmp_path)
+    except Exception as exc:
+        assert "must not contain empty strings" in str(exc)
+    else:
+        raise AssertionError("expected ConfigError")
