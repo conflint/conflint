@@ -182,7 +182,8 @@ def sync(config_path: str | None, no_config: bool, dry_run: bool, check_only: bo
     except OSError as exc:  # pragma: no cover - filesystem dependent
         click.echo(f"confl: cannot write {target}: {exc}", err=True)
         raise SystemExit(ExitCode.INTERNAL) from None
-    click.echo(("updated: " if changed else "unchanged: ") + str(target))
+    status = "updated" if changed else "unchanged"
+    click.echo(f"{status}: {target}")
     raise SystemExit(ExitCode.OK)
 
 
