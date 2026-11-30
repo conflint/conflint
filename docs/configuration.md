@@ -55,6 +55,7 @@ Unknown keys raise a configuration error so typos surface immediately.
 | `disable` | list of rule ids | — | turn rules off |
 | `ignore` | list of rule ids | - | alias for `disable` (merged with `disable`) |
 | `select` | list of rule ids | - | only run these rules (case-insensitive) |
+| `reporters` | list of names | `["text"]` | default reporters for `check` |
 | `ignore-names` | list of globs | — | exempt names from all rules |
 | `ignore-paths` | list of globs | — | exempt paths from scanning |
 | `fail-level` | `error`/`warning`/`info` | `error` | exit threshold for `check` |
