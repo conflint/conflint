@@ -61,6 +61,8 @@ Use `--check` in CI to ensure the committed `.env.example` stays in sync:
 confl sync --check
 ```
 
+If it fails, run `confl sync` and commit the updated example file.
+
 You can also pass `--no-config` to `sync` when you want to ignore project config files.
 
 ## `confl explain KEY`
