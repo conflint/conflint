@@ -173,6 +173,7 @@ def sync(config_path: str | None, no_config: bool, dry_run: bool, check_only: bo
     if check_only:
         if changed:
             click.echo(f"out of date: {target}")
+            click.echo("Run `confl sync` to update it.", err=True)
             raise SystemExit(ExitCode.FINDINGS)
         click.echo(f"up to date: {target}")
         raise SystemExit(ExitCode.OK)
