@@ -223,6 +223,7 @@ class TestOtherCommands:
         result = _run(["sync", "--check"], monkeypatch, tmp_path)
         assert result.exit_code == 1
         assert "out of date" in result.output
+        assert "Run `confl sync`" in result.output
         assert not (tmp_path / ".env.example").exists()
 
     def test_sync_check_passes_when_up_to_date(self, tmp_path, write_files, monkeypatch):
