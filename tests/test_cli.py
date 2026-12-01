@@ -356,6 +356,14 @@ class TestOtherCommands:
         assert result.exit_code == 0
         assert "HOST" in result.output
 
+
+    def test_sync_check_output_path(self, tmp_path, write_files, monkeypatch):
+        write_files(tmp_path, {"app.py": "import os\nx=os.getenv('A')\n"})
+        out = tmp_path / "custom.env.example"
+        result = _run(["sync", "--check", "--output", str(out)], monkeypatch, tmp_path)
+        assert result.exit_code == 1
+        assert "out of date" in result.output
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
