@@ -171,7 +171,7 @@ confl check --json                # stable JSON schema (v1.0)
 confl check --sarif               # SARIF 2.1.0 (CodeQL, Azure Pipelines, GitLab)
 confl check --github              # GitHub Actions workflow commands
 confl check --report junit        # JUnit XML for Jenkins dashboards
-confl check --json --output report.json   # write to a file
+confl check --json --output report.json   # write to a file (dirs created)
 ```
 
 ## Troubleshooting
