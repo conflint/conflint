@@ -425,6 +425,7 @@ def _select_reporters(
     as_sarif: bool,
     as_github: bool,
 ) -> list[type[Reporter]]:
+    """Resolve reporter flags/config into concrete reporter classes."""
     chosen: list[str] = []
     if as_json:
         chosen.append("json")
