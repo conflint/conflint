@@ -86,6 +86,11 @@ JSON output includes a `found` boolean plus `usages` and `entries` arrays.
 List every rule with its default severity and whether it is auto-fixable.
 Add `--json` for machine-readable output. The text output includes a total rule count.
 
+```bash
+confl rules
+confl rules --json
+```
+
 ## `confl init`
 
 Write a commented template `conflint.toml` in the current directory.
