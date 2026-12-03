@@ -360,6 +360,7 @@ def version(as_json: bool) -> int:
 # helpers
 # --------------------------------------------------------------------------
 def _resolve_root(paths: Sequence[str]) -> Path:
+    """Pick the analysis root from the first path argument."""
     if not paths:
         return Path.cwd()
     first = Path(paths[0])
