@@ -66,5 +66,5 @@ Unknown keys raise a configuration error so typos surface immediately.
 | `require-example` | bool | `true` | require a populated example file |
 | `reporters` | list of names | `["text"]` | default output for `check` |
 
-`CLI overrides` for paths and `--fail-level`/`--no-color` always win because
+CLI overrides (for example paths, `--fail-level`, `--no-color`, `--select`, and `--ignore`) always win because
 they come last.
