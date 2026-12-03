@@ -373,6 +373,13 @@ class TestOtherCommands:
         assert '"id": "CL001"' in result.output
         assert '"fixable"' in result.output
 
+
+    def test_version_plain(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        result = CliRunner().invoke(main, ["version"], catch_exceptions=False)
+        assert result.exit_code == 0
+        assert result.output.startswith("confl ")
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
