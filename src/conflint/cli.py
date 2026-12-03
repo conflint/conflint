@@ -387,6 +387,7 @@ def _build_overrides(
     ignore_rules: Sequence[str] = (),
     quiet: bool = False,
 ) -> dict[str, object]:
+    """Build config overrides from CLI flags."""
     overrides: dict[str, object] = {}
     if paths:
         root = _resolve_root(paths)
