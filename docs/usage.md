@@ -109,6 +109,7 @@ Print the installed version. Use `--json` for machine-readable output.
 
 - **No files were scanned**: confirm the paths you passed and your `include`/`exclude` settings.
 - **A rule ID is unknown**: run `confl rules` to see valid IDs.
+- **Config errors**: check `conflint.toml`/`pyproject.toml` keys and value types; unknown keys are rejected.
 
 ## Exit codes
 
