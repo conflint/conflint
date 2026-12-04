@@ -112,3 +112,13 @@ def test_empty_string_in_list_rejected(tmp_path):
         assert "must not contain empty strings" in str(exc)
     else:
         raise AssertionError("expected ConfigError")
+
+
+def test_missing_config_file_raises(tmp_path):
+    missing = tmp_path / "nope.toml"
+    try:
+        load_settings(tmp_path, config_path=missing)
+    except Exception as exc:
+        assert "config file not found" in str(exc)
+    else:
+        raise AssertionError("expected ConfigError")
