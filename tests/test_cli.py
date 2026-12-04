@@ -380,6 +380,13 @@ class TestOtherCommands:
         assert result.exit_code == 0
         assert result.output.startswith("confl ")
 
+
+    def test_check_invalid_config_path_errors(self, tmp_path, monkeypatch):
+        (tmp_path / "app.py").write_text("x=1\n")
+        result = CliRunner().invoke(main, ["check", str(tmp_path), "--config", "missing.toml"], catch_exceptions=False)
+        assert result.exit_code == 2
+        assert "confl:" in result.output
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
