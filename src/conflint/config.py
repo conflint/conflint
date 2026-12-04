@@ -166,6 +166,7 @@ def _coerce_severity(value: Any, key: str) -> Severity:
 
 
 def _read_toml(path: Path) -> Mapping[str, Any]:
+    """Load a TOML file and normalize parse/read errors."""
     try:
         with path.open("rb") as handle:
             return cast(Mapping[str, Any], _toml.load(handle))
