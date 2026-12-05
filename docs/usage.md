@@ -96,6 +96,8 @@ confl rules --json
 Write a commented template `conflint.toml` in the current directory.
 `--force` overwrites an existing file.
 
+After init, run `confl check` to lint or `confl sync` to generate `.env.example`.
+
 ## `confl version`
 
 Print the installed version. Use `--json` for machine-readable output.
