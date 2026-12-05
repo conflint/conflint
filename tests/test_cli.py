@@ -387,6 +387,13 @@ class TestOtherCommands:
         assert result.exit_code == 2
         assert "confl:" in result.output
 
+
+    def test_init_creates_config(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        result = CliRunner().invoke(main, ["init"], catch_exceptions=False)
+        assert result.exit_code == 0
+        assert (tmp_path / "conflint.toml").exists()
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
