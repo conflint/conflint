@@ -339,6 +339,7 @@ def init(force: bool) -> int:
         click.echo(f"confl: cannot write {target}: {exc}", err=True)
         raise SystemExit(ExitCode.INTERNAL) from None
     click.echo(f"created {target}")
+    click.echo("Next: run `confl check` or `confl sync`.")
     raise SystemExit(ExitCode.OK)
 
 
