@@ -401,6 +401,14 @@ class TestOtherCommands:
         assert result.exit_code == 2
         assert "already exists" in result.output
 
+
+    def test_init_force_overwrites(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "conflint.toml").write_text("# existing\n", encoding="utf-8")
+        result = CliRunner().invoke(main, ["init", "--force"], catch_exceptions=False)
+        assert result.exit_code == 0
+        assert "created" in result.output
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
