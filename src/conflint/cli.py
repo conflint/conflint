@@ -244,7 +244,7 @@ def explain(name: str, config_path: str | None, no_config: bool, as_json: bool) 
     console = Console(no_color=not settings.color if settings.color is not None else False)
     if not usages and not entries:
         console.print(f"[red]'{name}' is not used or defined anywhere.[/red]")
-        console.print("[dim]Tip: run `confl rules` or check your --config/--no-config settings.[/dim]")
+        console.print("[dim]Tip: check spelling, or run with --no-config if a config file is filtering results.[/dim]")
         raise SystemExit(ExitCode.FINDINGS)
 
     console.print(f"[bold]{name}[/bold]")
