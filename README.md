@@ -182,6 +182,7 @@ confl check --json --output report.json   # write to a file (dirs created)
 - **Debugging a key**: run `confl explain KEY --json` to inspect where it is read and defined.
 - **CI artifacts**: use `--output reports/conflint.json` (parent directories are created automatically).
 - **Rollout mode**: use `confl check --exit-zero` to report findings without failing the build.
+- **Config override**: use `--no-config` or set `CONFLINT_CONFIG` to point at a specific config file.
 
 ## Development
 
