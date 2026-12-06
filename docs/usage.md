@@ -107,6 +107,8 @@ Print the installed version. Use `--json` for machine-readable output.
 - `NO_COLOR` - disable colored output (any value, applies to check and explain).
 - `CONFLINT_CONFIG` - default config file path when `--config` is not provided.
 
+These environment variables are useful in CI and editor integrations.
+
 ## Troubleshooting
 
 - **No files were scanned**: confirm the paths you passed and your `include`/`exclude` settings.
