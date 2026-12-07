@@ -409,6 +409,15 @@ class TestOtherCommands:
         assert result.exit_code == 0
         assert "created" in result.output
 
+
+    def test_sync_reports_unchanged(self, tmp_path, write_files, monkeypatch):
+        write_files(tmp_path, {"app.py": "import os\nx=os.getenv('A')\n"})
+        r1 = _run(["sync"], monkeypatch, tmp_path)
+        assert r1.exit_code == 0
+        r2 = _run(["sync"], monkeypatch, tmp_path)
+        assert r2.exit_code == 0
+        assert "unchanged:" in r2.output
+
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"conflint.toml": "bogus = true\n"})
