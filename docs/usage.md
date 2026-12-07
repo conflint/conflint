@@ -17,7 +17,7 @@ Usage: confl check [OPTIONS] [PATHS]...
 
 Options:
   --config FILE
-  --no-config            ignore conflint.toml / pyproject.toml config files
+  --no-config            ignore auto-discovered config files (explicit --config still works)
   --report, --format [github|json|junit|sarif|text]   repeatable; defaults to `text`
   --fail-level [error|warning|info]          exit non-zero at/above this level
   --select RULES    only run these rule IDs (comma-separated or repeatable)
