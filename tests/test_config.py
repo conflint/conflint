@@ -122,3 +122,12 @@ def test_missing_config_file_raises(tmp_path):
         assert "config file not found" in str(exc)
     else:
         raise AssertionError("expected ConfigError")
+
+
+def test_no_config_skips_discovery_but_uses_explicit_config(tmp_path):
+    (tmp_path / "conflint.toml").write_text('quiet = true\n', encoding="utf-8")
+    explicit = tmp_path / "custom.toml"
+    explicit.write_text('fail-level = "warning"\n', encoding="utf-8")
+    settings = load_settings(tmp_path, config_path=explicit, overrides={"no_config": True})
+    assert settings.quiet is False
+    assert settings.fail_level.value == "warning"
