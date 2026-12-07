@@ -347,7 +347,7 @@ class TestOtherCommands:
         result = _run(["check", str(tmp_path), "--json", "--quiet"], monkeypatch, ".")
         assert result.exit_code == 1
         assert '"findings"' in result.output
-        assert '"rule_id": "CL001"' in result.output
+        assert '"rule": "CL001"' in result.output
 
 
     def test_explain_respects_no_color(self, tmp_path, write_files, monkeypatch):
