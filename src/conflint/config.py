@@ -284,11 +284,11 @@ def load_settings(
                     settings, _extract_table(_read_toml(candidate), candidate, nested=False), candidate
                 )
 
-        if config_path is not None:
-            path = Path(config_path)
-            if not path.is_absolute():
-                path = root / path
-            _apply(settings, _extract_table(_read_toml(path), path, nested=False), path)
+    if config_path is not None:
+        path = Path(config_path)
+        if not path.is_absolute():
+            path = root / path
+        _apply(settings, _extract_table(_read_toml(path), path, nested=False), path)
 
     if overrides:
         _apply(settings, {k: v for k, v in overrides.items() if v is not None}, root / "<cli>")
