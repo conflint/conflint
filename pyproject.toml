@@ -81,6 +81,7 @@ Changelog = "https://github.com/conflint/conflint/blob/main/CHANGELOG.md"
 
 [project.scripts]
 confl = "conflint.cli:main"
+conflint = "conflint.cli:main"
 
 [project.entry-points."conflint.scanners"]
 python = "conflint.scanners.python:PythonScanner"
