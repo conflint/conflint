@@ -250,10 +250,10 @@ def _apply(settings: Settings, table: Mapping[str, Any], path: Path) -> None:
         enable = table["enable"]
         if not isinstance(enable, Mapping):
             raise ConfigError("'enable' must be a table of rule id -> severity")
-        merged = dict(settings.enable)
+        merged_enable = dict(settings.enable)
         for rule_id, sev in enable.items():
-            merged[str(rule_id)] = _coerce_severity(sev, f"enable.{rule_id}")
-        settings.enable = merged
+            merged_enable[str(rule_id)] = _coerce_severity(sev, f"enable.{rule_id}")
+        settings.enable = merged_enable
 
     settings.origin_files = (*settings.origin_files, path)
 
@@ -281,7 +281,9 @@ def load_settings(
         for candidate in (root / "conflint.toml", root / ".conflint.toml"):
             if candidate.is_file():
                 _apply(
-                    settings, _extract_table(_read_toml(candidate), candidate, nested=False), candidate
+                    settings,
+                    _extract_table(_read_toml(candidate), candidate, nested=False),
+                    candidate,
                 )
 
     if config_path is not None:

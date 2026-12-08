@@ -87,7 +87,7 @@ def test_ignore_name_partial(tmp_path):
 
 
 def test_quiet_config(tmp_path):
-    (tmp_path / "conflint.toml").write_text('quiet = true\n', encoding="utf-8")
+    (tmp_path / "conflint.toml").write_text("quiet = true\n", encoding="utf-8")
     settings = load_settings(tmp_path)
     assert settings.quiet is True
 
@@ -99,7 +99,9 @@ def test_select_config_normalizes_case(tmp_path):
 
 
 def test_ignore_config_alias_merges_disable(tmp_path):
-    (tmp_path / "conflint.toml").write_text('disable = ["CL001"]\nignore = ["cl002"]\n', encoding="utf-8")
+    (tmp_path / "conflint.toml").write_text(
+        'disable = ["CL001"]\nignore = ["cl002"]\n', encoding="utf-8"
+    )
     settings = load_settings(tmp_path)
     assert settings.disable == ("CL001", "CL002")
 
@@ -125,7 +127,7 @@ def test_missing_config_file_raises(tmp_path):
 
 
 def test_no_config_skips_discovery_but_uses_explicit_config(tmp_path):
-    (tmp_path / "conflint.toml").write_text('quiet = true\n', encoding="utf-8")
+    (tmp_path / "conflint.toml").write_text("quiet = true\n", encoding="utf-8")
     explicit = tmp_path / "custom.toml"
     explicit.write_text('fail-level = "warning"\n', encoding="utf-8")
     settings = load_settings(tmp_path, config_path=explicit, overrides={"no_config": True})

@@ -63,11 +63,30 @@ def main() -> None:
 @main.command()
 @click.argument("paths", nargs=-1, type=click.Path())
 @click.option("--config", "config_path", type=click.Path(dir_okay=False))
-@click.option("--no-config", is_flag=True, help="Ignore conflint.toml / pyproject.toml config files.")
-@click.option("--report", "--format", "report_flags", multiple=True, type=click.Choice(sorted(_REPORTERS)), help="Reporter to use (repeatable). --format is an alias.")
+@click.option(
+    "--no-config", is_flag=True, help="Ignore conflint.toml / pyproject.toml config files."
+)
+@click.option(
+    "--report",
+    "--format",
+    "report_flags",
+    multiple=True,
+    type=click.Choice(sorted(_REPORTERS)),
+    help="Reporter to use (repeatable). --format is an alias.",
+)
 @click.option("--fail-level", type=click.Choice(["error", "warning", "info"]))
-@click.option("--select", "select_rules", multiple=True, help="Only run these rule IDs (comma-separated or repeatable).")
-@click.option("--ignore", "ignore_rules", multiple=True, help="Disable these rule IDs (comma-separated or repeatable).")
+@click.option(
+    "--select",
+    "select_rules",
+    multiple=True,
+    help="Only run these rule IDs (comma-separated or repeatable).",
+)
+@click.option(
+    "--ignore",
+    "ignore_rules",
+    multiple=True,
+    help="Disable these rule IDs (comma-separated or repeatable).",
+)
 @click.option("--fix", is_flag=True, help="Auto-remediate fixable findings.")
 @click.option("--no-color", "no_color", is_flag=True)
 @click.option("--quiet", "-q", is_flag=True, help="Only show findings (suppress header/summary).")
@@ -142,7 +161,9 @@ def check(
 # --------------------------------------------------------------------------
 @main.command()
 @click.option("--config", "config_path", type=click.Path(dir_okay=False))
-@click.option("--no-config", is_flag=True, help="Ignore conflint.toml / pyproject.toml config files.")
+@click.option(
+    "--no-config", is_flag=True, help="Ignore conflint.toml / pyproject.toml config files."
+)
 @click.option("--dry-run", is_flag=True, help="Print the generated file without writing.")
 @click.option(
     "--check",
@@ -151,14 +172,18 @@ def check(
     help="Fail if the example file would change (does not write).",
 )
 @click.option("--output", type=click.Path(dir_okay=False), help="Example file to write/update.")
-def sync(config_path: str | None, no_config: bool, dry_run: bool, check_only: bool, output: str | None) -> int:
+def sync(
+    config_path: str | None, no_config: bool, dry_run: bool, check_only: bool, output: str | None
+) -> int:
     """Regenerate the .env.example from code + config sources."""
 
     root = Path.cwd()
     config_env = config_path or os.environ.get("CONFLINT_CONFIG")
     try:
         overrides = {"no_config": True} if no_config else None
-        settings = load_settings(root, config_path=Path(config_env) if config_env else None, overrides=overrides)
+        settings = load_settings(
+            root, config_path=Path(config_env) if config_env else None, overrides=overrides
+        )
         model = Analyzer(settings).collect()
     except ConflintError as exc:
         click.echo(f"confl: {exc}", err=True)
@@ -194,7 +219,9 @@ def sync(config_path: str | None, no_config: bool, dry_run: bool, check_only: bo
 @main.command("explain")
 @click.argument("name")
 @click.option("--config", "config_path", type=click.Path(dir_okay=False))
-@click.option("--no-config", is_flag=True, help="Ignore conflint.toml / pyproject.toml config files.")
+@click.option(
+    "--no-config", is_flag=True, help="Ignore conflint.toml / pyproject.toml config files."
+)
 @click.option("--json", "as_json", is_flag=True, help="Emit machine-readable JSON.")
 def explain(name: str, config_path: str | None, no_config: bool, as_json: bool) -> int:
     """Show where a configuration value is used and defined."""
@@ -203,7 +230,9 @@ def explain(name: str, config_path: str | None, no_config: bool, as_json: bool) 
     config_env = config_path or os.environ.get("CONFLINT_CONFIG")
     try:
         overrides = {"no_config": True} if no_config else None
-        settings = load_settings(root, config_path=Path(config_env) if config_env else None, overrides=overrides)
+        settings = load_settings(
+            root, config_path=Path(config_env) if config_env else None, overrides=overrides
+        )
         analyzer = Analyzer(settings)
         model = analyzer.collect()
     except ConflintError as exc:
@@ -244,7 +273,9 @@ def explain(name: str, config_path: str | None, no_config: bool, as_json: bool) 
     console = Console(no_color=not settings.color if settings.color is not None else False)
     if not usages and not entries:
         console.print(f"[red]'{name}' is not used or defined anywhere.[/red]")
-        console.print("[dim]Tip: check spelling, or run with --no-config if a config file is filtering results.[/dim]")
+        console.print(
+            "[dim]Tip: check spelling, or run with --no-config if a config file is filtering results.[/dim]"
+        )
         raise SystemExit(ExitCode.FINDINGS)
 
     console.print(f"[bold]{name}[/bold]")

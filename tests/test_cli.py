@@ -67,8 +67,6 @@ class TestCheck:
         result = _run(["check", str(tmp_path)], monkeypatch, ".")
         assert result.exit_code == 0
 
-
-
     def test_select_rules_filters_findings(self, tmp_path, write_files, monkeypatch):
         write_files(
             tmp_path,
@@ -94,7 +92,6 @@ class TestCheck:
         assert result.exit_code == 0
         assert "CL001" not in result.output
 
-
     def test_exit_zero_forces_success(self, tmp_path, write_files, monkeypatch):
         write_files(
             tmp_path,
@@ -107,11 +104,17 @@ class TestCheck:
         assert "CL001" in result.output
 
     def test_format_alias_for_report(self, tmp_path, write_files, monkeypatch):
-        write_files(tmp_path, {"app.py": "import os\nx = os.getenv('OK')\n", ".env": "OK=1\n", ".env.example": "OK=\n"})
+        write_files(
+            tmp_path,
+            {
+                "app.py": "import os\nx = os.getenv('OK')\n",
+                ".env": "OK=1\n",
+                ".env.example": "OK=\n",
+            },
+        )
         result = _run(["check", str(tmp_path), "--format", "json"], monkeypatch, ".")
         assert result.exit_code == 0
         assert '"findings"' in result.output
-
 
     def test_quiet_suppresses_summary(self, tmp_path, write_files, monkeypatch):
         write_files(
@@ -125,7 +128,6 @@ class TestCheck:
         assert "CL001" in result.output
         assert "files checked" not in result.output
 
-
     def test_no_color_env_disables_color(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"app.py": "import os\nx=os.environ['MISSING']\n"})
         monkeypatch.setenv("NO_COLOR", "1")
@@ -134,13 +136,18 @@ class TestCheck:
         assert "CL001" in result.output
 
     def test_verbose_flag_runs(self, tmp_path, write_files, monkeypatch):
-        write_files(tmp_path, {"app.py": "import os\nx=os.getenv('OK')\n", ".env": "OK=1\n", ".env.example": "OK=\n"})
+        write_files(
+            tmp_path,
+            {"app.py": "import os\nx=os.getenv('OK')\n", ".env": "OK=1\n", ".env.example": "OK=\n"},
+        )
         result = _run(["check", str(tmp_path), "--verbose"], monkeypatch, ".")
         assert result.exit_code == 0
 
-
     def test_unknown_rule_id_errors(self, tmp_path, write_files, monkeypatch):
-        write_files(tmp_path, {"app.py": "import os\nx=os.getenv('A')\n", ".env": "A=1\n", ".env.example": "A=\n"})
+        write_files(
+            tmp_path,
+            {"app.py": "import os\nx=os.getenv('A')\n", ".env": "A=1\n", ".env.example": "A=\n"},
+        )
         result = _run(["check", str(tmp_path), "--select", "CL999"], monkeypatch, ".")
         assert result.exit_code == 2
         assert "unknown rule id" in result.output
@@ -158,13 +165,11 @@ class TestCheck:
         assert "CL001" in result.output
         assert "CL002" not in result.output
 
-
     def test_warns_when_no_files_scanned(self, tmp_path, monkeypatch):
         result = _run(["check", str(tmp_path)], monkeypatch, ".")
         assert result.exit_code == 0
         assert "No files were scanned" in result.output
         assert "Tip:" in result.output
-
 
     def test_no_config_ignores_config_file(self, tmp_path, write_files, monkeypatch):
         write_files(
@@ -179,6 +184,7 @@ class TestCheck:
         result = _run(["check", str(tmp_path), "--no-config"], monkeypatch, ".")
         assert result.exit_code == 1
         assert "CL001" in result.output
+
 
 class TestOtherCommands:
     def test_rules(self, monkeypatch):
@@ -264,8 +270,6 @@ class TestOtherCommands:
         assert result.exit_code == 0
         assert result.output.startswith("confl")
 
-
-
     def test_explain_json_output(self, tmp_path, write_files, monkeypatch):
         write_files(
             tmp_path,
@@ -281,7 +285,6 @@ class TestOtherCommands:
         assert '"usages"' in result.output
         assert '"entries"' in result.output
 
-
     def test_rules_shows_fixable_column(self, monkeypatch, tmp_path):
         monkeypatch.chdir(tmp_path)
         result = CliRunner().invoke(main, ["rules"], catch_exceptions=False)
@@ -289,14 +292,12 @@ class TestOtherCommands:
         assert "Fix" in result.output
         assert "rules" in result.output.lower()
 
-
     def test_version_json(self, monkeypatch, tmp_path):
         monkeypatch.chdir(tmp_path)
         result = CliRunner().invoke(main, ["version", "--json"], catch_exceptions=False)
         assert result.exit_code == 0
         assert '"version"' in result.output
         assert '"conflint"' in result.output
-
 
     def test_explain_no_config_ignores_config(self, tmp_path, write_files, monkeypatch):
         write_files(
@@ -311,7 +312,6 @@ class TestOtherCommands:
         assert result.exit_code == 0
         assert "HOST" in result.output
 
-
     def test_sync_no_config_flag(self, tmp_path, write_files, monkeypatch):
         write_files(
             tmp_path,
@@ -325,13 +325,11 @@ class TestOtherCommands:
         assert result.exit_code == 0
         assert (tmp_path / ".env.example").exists()
 
-
     def test_explain_unknown_json(self, tmp_path, monkeypatch):
         (tmp_path / "app.py").write_text("x=1\n")
         result = _run(["explain", "NOPE", "--json"], monkeypatch, tmp_path)
         assert result.exit_code == 1
         assert '"found": false' in result.output.lower() or '"found": false' in result.output
-
 
     def test_output_creates_parent_dirs(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"app.py": "import os\nx=os.environ['MISSING']\n"})
@@ -341,7 +339,6 @@ class TestOtherCommands:
         assert out.exists()
         assert '"findings"' in out.read_text(encoding="utf-8")
 
-
     def test_quiet_does_not_affect_json(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"app.py": "import os\nx=os.environ['MISSING']\n"})
         result = _run(["check", str(tmp_path), "--json", "--quiet"], monkeypatch, ".")
@@ -349,14 +346,14 @@ class TestOtherCommands:
         assert '"findings"' in result.output
         assert '"rule": "CL001"' in result.output
 
-
     def test_explain_respects_no_color(self, tmp_path, write_files, monkeypatch):
-        write_files(tmp_path, {"app.py": "import os\nx=os.getenv('HOST')\n", ".env": "HOST=localhost\n"})
+        write_files(
+            tmp_path, {"app.py": "import os\nx=os.getenv('HOST')\n", ".env": "HOST=localhost\n"}
+        )
         monkeypatch.setenv("NO_COLOR", "1")
         result = _run(["explain", "HOST"], monkeypatch, tmp_path)
         assert result.exit_code == 0
         assert "HOST" in result.output
-
 
     def test_sync_check_output_path(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"app.py": "import os\nx=os.getenv('A')\n"})
@@ -365,7 +362,6 @@ class TestOtherCommands:
         assert result.exit_code == 1
         assert "out of date" in result.output
 
-
     def test_rules_json_output(self, monkeypatch, tmp_path):
         monkeypatch.chdir(tmp_path)
         result = CliRunner().invoke(main, ["rules", "--json"], catch_exceptions=False)
@@ -373,20 +369,19 @@ class TestOtherCommands:
         assert '"id": "CL001"' in result.output
         assert '"fixable"' in result.output
 
-
     def test_version_plain(self, monkeypatch, tmp_path):
         monkeypatch.chdir(tmp_path)
         result = CliRunner().invoke(main, ["version"], catch_exceptions=False)
         assert result.exit_code == 0
         assert result.output.startswith("confl ")
 
-
     def test_check_invalid_config_path_errors(self, tmp_path, monkeypatch):
         (tmp_path / "app.py").write_text("x=1\n")
-        result = CliRunner().invoke(main, ["check", str(tmp_path), "--config", "missing.toml"], catch_exceptions=False)
+        result = CliRunner().invoke(
+            main, ["check", str(tmp_path), "--config", "missing.toml"], catch_exceptions=False
+        )
         assert result.exit_code == 2
         assert "confl:" in result.output
-
 
     def test_init_creates_config(self, monkeypatch, tmp_path):
         monkeypatch.chdir(tmp_path)
@@ -401,14 +396,12 @@ class TestOtherCommands:
         assert result.exit_code == 2
         assert "already exists" in result.output
 
-
     def test_init_force_overwrites(self, monkeypatch, tmp_path):
         monkeypatch.chdir(tmp_path)
         (tmp_path / "conflint.toml").write_text("# existing\n", encoding="utf-8")
         result = CliRunner().invoke(main, ["init", "--force"], catch_exceptions=False)
         assert result.exit_code == 0
         assert "created" in result.output
-
 
     def test_sync_reports_unchanged(self, tmp_path, write_files, monkeypatch):
         write_files(tmp_path, {"app.py": "import os\nx=os.getenv('A')\n"})
@@ -417,6 +410,7 @@ class TestOtherCommands:
         r2 = _run(["sync"], monkeypatch, tmp_path)
         assert r2.exit_code == 0
         assert "unchanged:" in r2.output
+
 
 class TestConfigErrors:
     def test_invalid_config_is_fatal(self, tmp_path, write_files, monkeypatch):
